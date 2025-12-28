@@ -1,7 +1,22 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Box, Shield, Zap } from 'lucide-react';
+import { useWallet } from '../context/WalletContext';
+import FoundTokenABI from '../abi/FoundToken.json';
+import { ethers } from 'ethers';
+
+const TOKEN_ADDRESS = "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318";
 
 const Home = () => {
+    const { provider } = useWallet();
+    const handleMintToken = async () => {
+        if (!provider) return;
+        console.log("Minting token...");
+        const signer = await provider.getSigner();
+        const tokenContract = await new ethers.Contract(TOKEN_ADDRESS, FoundTokenABI.abi, signer);
+        const tx = await tokenContract.mint(signer.getAddress(), 10000);
+        await tx.wait();
+        console.log("Minted token!");
+    }
     return (
         <div className="page-transition container" style={{ paddingTop: '4rem', paddingBottom: '4rem' }}>
             {/* Hero Section */}
@@ -27,6 +42,9 @@ const Home = () => {
                     <Link to="/create" className="btn-outline">
                         发起筹款
                     </Link>
+                    <button className="btn-outline" onClick={handleMintToken}>
+                        Mint Token
+                    </button>
                 </div>
             </section>
 

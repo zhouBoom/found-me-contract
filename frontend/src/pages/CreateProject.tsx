@@ -3,7 +3,7 @@ import FoundMeABI from '../abi/FoundMe.json';
 import { useWallet } from '../context/WalletContext';
 import { ethers } from 'ethers';
 
-const CONTRACT_ADDRESS = "0x610178dA211FEF7D417bC0e6FeD39F05609AD788";
+const CONTRACT_ADDRESS = "0x9A9f2CCfdE556A7E9Ff0848998Aa4a0CFD8863AE";
 const CreateProject = () => {
     // 1. 获取钱包连接
     const { provider, isConnected } = useWallet();
