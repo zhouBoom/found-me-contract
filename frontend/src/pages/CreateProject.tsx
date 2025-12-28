@@ -1,10 +1,16 @@
 import { useState } from 'react';
+import FoundMeABI from '../abi/FoundMe.json';
+import { useWallet } from '../context/WalletContext';
+import { ethers } from 'ethers';
 
+const CONTRACT_ADDRESS = "0x610178dA211FEF7D417bC0e6FeD39F05609AD788";
 const CreateProject = () => {
+    // 1. 获取钱包连接
+    const { provider, isConnected } = useWallet();
     const [formData, setFormData] = useState({
         title: '',
         description: '',
-        goal: '',
+        goal: 0,
         deadline: ''
     });
 
@@ -13,10 +19,28 @@ const CreateProject = () => {
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        alert("功能开发中：将调用合约 CreateProject");
-        console.log(formData);
+        if (!provider || !isConnected) {
+            alert("请先连接钱包");
+            return;
+        }
+        // 获取 Signer (只有 Signer 才能发起写操作)
+        const signer = await provider.getSigner();
+        // 使用 signer 连接合约
+        const contract = new ethers.Contract(CONTRACT_ADDRESS, FoundMeABI.abi, signer);
+        const tx = await contract.createFoundProject(
+            formData.title,
+            formData.goal,
+            formData.description
+        );
+        console.log(tx, "createFoundProject返回的交易");
+        // 等待交易被打包上链
+        await tx.wait();
+        console.log("交易已确认 (Mined)!");
+        // 查询一下现在项目的数量
+        const projectCount = await contract.getProjectCount();
+        console.log(projectCount, "项目数量");
     };
 
     return (
