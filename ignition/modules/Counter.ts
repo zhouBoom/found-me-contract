@@ -1,9 +1,8 @@
 import { buildModule } from "@nomicfoundation/hardhat-ignition/modules";
 
 export default buildModule("CounterModule", (m) => {
-  const counter = m.contract("Counter");
-
-  m.call(counter, "incBy", [5n]);
+  // 部署 Counter 合约，传入构造函数参数: 10
+  const counter = m.contract("Counter", [10n]);
 
   return { counter };
 });
